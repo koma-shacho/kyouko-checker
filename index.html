@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ä»æ¥å­¦æ ¡ããï¼ - æ´é¢¨è­¦å ±ã»ä¼æ ¡ãã§ãã«ã¼</title>
+  <meta name="description" content="æ´é¢¨è­¦å ±ãåºããå³ããããä»æ¥å­¦æ ¡ãããä¸ç¬ã§ãã§ãã¯ã">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', sans-serif;
+      background: #0f0f1a;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    header { text-align: center; margin: 30px 0 10px; }
+    header h1 { font-size: 2.4rem; font-weight: 900; letter-spacing: -1px; }
+    header p { color: #888; font-size: 0.9rem; margin-top: 6px; }
+
+    .card {
+      background: #1a1a2e;
+      border: 1px solid #2a2a4a;
+      border-radius: 16px;
+      padding: 24px;
+      width: 100%;
+      max-width: 480px;
+      margin: 20px 0;
+    }
+    label { display: block; font-size: 0.85rem; color: #aaa; margin-bottom: 8px; }
+    select {
+      width: 100%;
+      padding: 12px 16px;
+      background: #0f0f1a;
+      border: 1px solid #333;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 1rem;
+      margin-bottom: 16px;
+      appearance: none;
+      cursor: pointer;
+    }
+    select:focus { outline: none; border-color: #5555ff; }
+    select:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    button#check-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #5555ff, #aa44ff);
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    button#check-btn:hover { opacity: 0.85; }
+    button#check-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #result { display: none; width: 100%; max-width: 480px; }
+
+    .result-banner {
+      border-radius: 16px;
+      padding: 28px 24px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .result-banner.kyukou { background: linear-gradient(135deg, #ff2222, #ff6600); }
+    .result-banner.toukou { background: linear-gradient(135deg, #22aa55, #00ccaa); }
+    .result-banner.caution { background: linear-gradient(135deg, #ff8800, #ffcc00); }
+    .result-banner .emoji { font-size: 3rem; margin-bottom: 10px; }
+    .result-banner .verdict { font-size: 2rem; font-weight: 900; margin-bottom: 6px; }
+    .result-banner .sub { font-size: 0.9rem; opacity: 0.9; line-height: 1.5; }
+
+    .fuuhou-badge {
+      display: inline-block;
+      background: #ff2222;
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+      letter-spacing: 0.05em;
+    }
+
+    .warnings-card {
+      background: #1a1a2e;
+      border: 1px solid #2a2a4a;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .warnings-card h3 { font-size: 0.85rem; color: #aaa; margin-bottom: 12px; }
+    .warning-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid #2a2a4a;
+      font-size: 0.95rem;
+    }
+    .warning-item:last-child { border-bottom: none; }
+    .warning-item.highlight { color: #ff6644; font-weight: 700; }
+    .warning-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .dot-red { background: #ff2222; }
+    .dot-orange { background: #ff8800; }
+    .dot-yellow { background: #ffcc00; }
+    .no-warning { color: #666; font-size: 0.9rem; text-align: center; padding: 10px 0; }
+
+    .info-note {
+      background: #1a1a2e;
+      border: 1px solid #2a2a4a;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.8rem;
+      color: #888;
+      line-height: 1.6;
+    }
+    .info-note strong { color: #aaa; }
+
+    .updated-at { font-size: 0.75rem; color: #555; text-align: center; margin-top: 10px; }
+
+    .loading { text-align: center; color: #888; padding: 20px; display: none; }
+    .spinner {
+      display: inline-block;
+      width: 24px; height: 24px;
+      border: 3px solid #333;
+      border-top-color: #5555ff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .ad-slot {
+      width: 100%;
+      max-width: 480px;
+      height: 90px;
+      background: #1a1a2e;
+      border: 1px dashed #2a2a4a;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #333;
+      font-size: 0.75rem;
+      margin: 10px 0;
+    }
+
+    footer {
+      color: #444;
+      font-size: 0.75rem;
+      text-align: center;
+      margin: 30px 0 20px;
+      line-height: 1.8;
+    }
+    footer a { color: #555; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>ð« ä»æ¥å­¦æ ¡ããï¼</h1>
+  <p>æ´é¢¨è­¦å ±ãã§ãã«ã¼ â å¸åºçºæã¬ãã«ã§ç¢ºèª</p>
+</header>
+
+<div class="ad-slot">åºåã¹ãã¼ã¹ï¼AdSenseï¼</div>
+
+<div class="card">
+  <label for="pref-select">â  é½éåºç</label>
+  <select id="pref-select" onchange="onPrefChange()">
+    <option value="">-- é¸æãã¦ãã ãã --</option>
+    <option value="010000">åæµ·éï¼æ­å¹ï¼</option>
+    <option value="020000">éæ£®ç</option>
+    <option value="030000">å²©æç</option>
+    <option value="040000">å®®åç</option>
+    <option value="050000">ç§ç°ç</option>
+    <option value="060000">å±±å½¢ç</option>
+    <option value="070000">ç¦å³¶ç</option>
+    <option value="080000">è¨åç</option>
+    <option value="090000">æ æ¨ç</option>
+    <option value="100000">ç¾¤é¦¬ç</option>
+    <option value="110000">å¼çç</option>
+    <option value="120000">åèç</option>
+    <option value="130000">æ±äº¬é½</option>
+    <option value="140000">ç¥å¥å·ç</option>
+    <option value="150000">æ°æ½ç</option>
+    <option value="160000">å¯å±±ç</option>
+    <option value="170000">ç³å·ç</option>
+    <option value="180000">ç¦äºç</option>
+    <option value="190000">å±±æ¢¨ç</option>
+    <option value="200000">é·éç</option>
+    <option value="210000">å²éç</option>
+    <option value="220000">éå²¡ç</option>
+    <option value="230000">æç¥ç</option>
+    <option value="240000">ä¸éç</option>
+    <option value="250000">æ»è³ç</option>
+    <option value="260000">äº¬é½åº</option>
+    <option value="270000">å¤§éªåº</option>
+    <option value="280000">åµåº«ç</option>
+    <option value="290000">å¥è¯ç</option>
+    <option value="300000">åæ­å±±ç</option>
+    <option value="310000">é³¥åç</option>
+    <option value="320000">å³¶æ ¹ç</option>
+    <option value="330000">å²¡å±±ç</option>
+    <option value="340000">åºå³¶ç</option>
+    <option value="350000">å±±å£ç</option>
+    <option value="360000">å¾³å³¶ç</option>
+    <option value="370000">é¦å·ç</option>
+    <option value="380000">æåªç</option>
+    <option value="390000">é«ç¥ç</option>
+    <option value="400000">ç¦å²¡ç</option>
+    <option value="410000">ä½è³ç</option>
+    <option value="420000">é·å´ç</option>
+    <option value="430000">çæ¬ç</option>
+    <option value="440000">å¤§åç</option>
+    <option value="450000">å®®å´ç</option>
+    <option value="460100">é¹¿åå³¶ç</option>
+    <option value="471000">æ²ç¸ç</option>
+  </select>
+
+  <label for="city-select">â¡ å¸åºçºæï¼çµãè¾¼ã¿ï¼</label>
+  <select id="city-select" disabled>
+    <option value="">-- é½éåºçãåã«é¸æ --</option>
+  </select>
+
+  <button id="check-btn" onclick="checkWarnings()" disabled>ð ä»ããç¢ºèªãã</button>
+</div>
+
+<div class="loading" id="loading">
+  <div class="spinner"></div>
+  <div>æ°è±¡åºããåå¾ä¸­...</div>
+</div>
+
+<div id="result">
+  <div id="result-banner" class="result-banner">
+    <div id="fuuhou-badge" class="fuuhou-badge" style="display:none">ð æ´é¢¨è­¦å ±</div>
+    <div class="emoji" id="result-emoji">â ï¸</div>
+    <div class="verdict" id="result-verdict">ç¢ºèªä¸­</div>
+    <div class="sub" id="result-sub"></div>
+  </div>
+
+  <div class="warnings-card">
+    <h3>ð ç¾å¨ã®è­¦å ±ã»æ³¨æå ±ï¼é¸æå°åï¼</h3>
+    <div id="warnings-list"></div>
+  </div>
+
+  <div class="info-note">
+    <strong>â ï¸ ãæ³¨æ</strong><br>
+    $¼æ ¡ã®æçµå¤æ­ã¯åå­¦æ ¡ã®ã«ã¼ã«ã«å¾ã£ã¦ãã ããã<br>
+    ãæ´é¢¨è­¦å ±ãå­¦æ ¡æå¨å°ã«çºä»¤ããä¼æ ¡æ¡ä»¶ã®å­¦æ ¡ãå¤ãã§ããã<br>
+    å­¦æ ¡ã»ä¿è­·èããã®å¬å¼é£çµ¡ãå¿ãç¢ºèªãã¦ãã ããã
+  </div>
+
+  <div class="updated-at" id="updated-at"></div>
+</div>
+
+<div class="ad-slot" id="ad-bottom" style="display:none">åºåã¹ãã¼ã¹ï¼AdSenseï¼</div>
+
+<footer>
+  ãã¼ã¿åºå¸ï¼<a href="https://www.jma.go.jp/" target="_blank">æ°è±¡åº</a>ï½ãªã¢ã«ã¿ã¤ã åå¾<br>
+  â» ä¼æ ¡å¤æ­ã¯åå­¦æ ¡ã«ãç¢ºèªãã ãã
+</footer>
+
+<script>
+  const WARNING_NAMES = {
+    '02': { name: 'å¤§é¨æ³¨æå ±', level: 'yellow', dot: 'dot-yellow' },
+    '03': { name: 'æ´ªæ°´æ³¨æå ±', level: 'yellow', dot: 'dot-yellow' },
+    '04': { name: 'å¼·é¢¨æ³¨æå ±', level: 'yellow', dot: 'dot-yellow' },
+    '05': { name: 'é¢¨éªæ³¨æå ±', level: 'yellow', dot: 'dot-yellow' },
+    '06': { name: 'å¤§éªæ³¨æå ±', level: 'yellow', dot: 'dot-yellow' },
+    '07': { name: 'æ³¢æµªæ³¨æå ±', level: 'yellow', dot: 'dot-yellow' },
+    '08': { name: 'ä¹¾ç¥æ³¨æå ±', level: 'yellow', dot: 'dot-yellow' },
+    '09': { name: 'æ¿é§æ³¨æå ±', level: 'yellow', dot: 'dot-yellow' },
+    '10': { name: 'é·æ³¨æå ±', level: 'yellow', dot: 'dot-yellow' },
+    '11': { name: 'èéªæ³¨æå ±', level: 'yellow', dot: 'dot-yellow' },
+    '12': { name: 'éªå´©æ³¨æå ±', level: 'yellow', dot: 'dot-yellow' },
+    '13': { name: 'ä½æ¸©æ³¨æå ±', level: 'yellow', dot: 'dot-yellow' },
+    '14': { name: 'éæ³¨æå ±', level: 'yellow', dot: 'dot-yellow' },
+    '15': { name: 'çæ°·æ³¨æå ±', level: 'yellow', dot: 'dot-yellow' },
+    '16': { name: 'çéªæ³¨æå ±', level: 'yellow', dot: 'dot-yellow' },
+    '32': { name: 'å¤§é¨è­¦å ±', level: 'orange', dot: 'dot-orange' },
+    '33': { name: 'æ´ªæ°´è­¦å ±', level: 'orange', dot: 'dot-orange' },
+    '34': { name: 'å¼·é¢¨è­¦å ±', level: 'orange', dot: 'dot-orange' },
+    '35': { name: 'é¢¨éªè­¦å ±', level: 'orange', dot: 'dot-orange' },
+    '36': { name: 'å¤§éªè­¦å ±', level: 'orange', dot: 'dot-orange' },
+    '37': { name: 'æ³¢æµªè­¦å ±', level: 'orange', dot: 'dot-orange' },
+    '38': { name: 'é«æ½®è­¦å ±', level: 'orange', dot: 'dot-orange' },
+    '50': { name: 'æ´é¢¨è­¦å ±', level: 'red', dot: 'dot-red', important: true },
+    '51': { name: 'æ´é¢¨éªè­¦å ±', level: 'red', dot: 'dot-red', important: true },
+    '52': { name: 'å¤§é¨ç¹å¥è­¦å ±', level: 'red', dot: 'dot-red', important: true },
+    '53': { name: 'æ´é¢¨ç¹å¥è­¦å ±', level: 'red', dot: 'dot-red', important: true },
+    '54': { name: 'æ´é¢¨éªç¹å¥è­¦å ±', level: 'red', dot: 'dot-red', important: true },
+    '55': { name: 'å¤§éªç¹å¥è­¦å ±', level: 'red', dot: 'dot-red', important: true },
+    '56': { name: 'æ³¢æµªç¹å¥è­¦å ±', level: 'red', dot: 'dot-red', important: true },
+    '57': { name: 'é«æ½®ç¹å¥è­¦å ±', level: 'red', dot: 'dot-red', important: true },
+  };
+
+  const FUUHOU_CODES = new Set(['50', '51', '53', '54']);
+  const SPECIAL_CODES = new Set(['52', '55', '56', '57']);
+  const CAUTION_CODES = new Set(['32', '33', '34', '35', '36', '37', '38']);
+
+  let currentPrefData = null;
+
+  async function onPrefChange() {
+    const prefCode = document.getElementById('pref-select').value;
+    const citySelect = document.getElementById('city-select');
+    const checkBtn = document.getElementById('check-btn');
+    citySelect.disabled = true;
+    checkBtn.disabled = true;
+    if (!prefCode) { citySelect.innerHTML = '<option>-- é½éåºçãåã«é¸æ --</option>'; return; }
+    try {
+      const res = await fetch(`https://www.jma.go.jp/bosai/warning/data/warning/${prefCode}.json`);
+      currentPrefData = await res.json();
+      const cities = new Map();
+      for (const t of (currentPrefData.areaTypes || []))
+        for (const a of (t.areas || [])) if (a.code && a.name) cities.set(a.code, a.name);
+      citySelect.innerHTML = '<option value="__ALL__">-- å¨åï¼é½éåºçå¨ä½ï¼--</option>' +
+        [...cities].map([c,m] => `<option value="${c}">${n}</option>`).join('');
+      citySelect.disabled = false; checkBtn.disabled = false;
+    } catch(_) { citySelect.innerHTML = '<option value="__ALL__">-- å¨ä½ã--</option>'; citySelect.disabled = false; checkBtn.disabled = false; }
+  }
+
+  async function checkWarnings() {
+    const prefCode = document.getElementById('pref-select').value;
+    const cityCode = document.getElementById('city-select').value;
+    if (!prefCode) { alert('é½éåºçãé¸æãã¦ãã ãã'); return; }
+    document.getElementById('check-btn').disabled = true;
+    document.getElementById('loading').style.display = 'block';
+    document.getElementById('result').style.display = 'none';
+    try {
+      if (!currentPrefData) { const res = await fetch(`https://www.jma.go.jp/bosai/warning/data/warning/${prefCode}.json`); currentPrefData = await res.json(); }
+      const activeWarnings = new Map();
+      for (const t of (currentPrefData.areaTypes || []))
+        for (const a of (t.areas || [])) {
+          if (cityCode !== '__ALL__' && cityCode && a.code !== cityCode) continue;
+          for (const w of (a.warnings || []))
+            if (w.status === 'çºè¡¨' || w.status === 'ç¶ç¶') { const c = String(w.code).padStart(2,'0'); if (WARNING_NAMES[c]) activeWarnings.set(c, WARNING_NAMES[c]); }
+        }
+      let hasF = false, hasS = false, hasC = false;
+      for (const c of activeWarnings.keys()) { if (FUUHOU_CODES.has(c)) hasF=true; if (SPECIAL_CODES.has(c)) hasS=true; if (CAUTION_CODES.has(c)) hasC=true; }
+      const b = document.getElementById('result-banner');
+      const badge = document.getElementById('fuuhou-badge');
+      badge.style.display = 'none';
+      if (hasF) { b.className='result-banner kyukou'; badge.style.display='inline-block'; badge.textContent='ð æ´é¢¨è­¦å°± çºä»¤ä¸­'; document.getElementById('result-emoji').textContent='ð¨'; document.getElementById('result-verdict').textContent='ä¼æ ¡ã®å¯è½æ§ é«'; document.getElementById('result-sub').textContent='æ´é¢¨è­¦å°±ãå­¦æ ¡ã«çºä»¤ããã¦ãã¿ããå­¦æ ¡ããã®é£çµ¡ãç¢ºèªãã¦ãã ããã'; }
+      else if (hasS) { b.className='result-banner kyukou'; document.getElementById('result-emoji').textContent='ð¨'; document.getElementById('result-verdict').textContent='å±éº - å¤å¹ç¶ãj'; document.getElementById('result-sub').textContent='ç¹å¥ä­¦å°±åºãçºä»¤ããã¦ãã¾ãã'; }
+      else if (hasC) { b.className='result-banner caution'; document.getElementById('result-emoji').textContent='â ï¸'; document.getElementById('result-verdict').textContent='è­¦å°±ãã - âè®¤ç®¥'; document.getElementById('result-sub').textContent='æ´é¢¨è­¦å°±ã§ã¯ããã¾ãããå­¦æ ¡ã®å¤æ­ãç´æ¥ãã¦ãã ããã'; }
+      else if (activeWarnings.size > 0) { b.className='result-banner caution'; document.getElementById('result-emoji').textContent='ðï¸'; document.getElementById('result-verdict').textContent='æ³¨æå ±ã®ã¿ - ãã¶ãç»æ  '; document.getElementById('result-sub').textContent='æ´é¢¨ä­¦å°±ã¯ããã¾ããã'; }
+      else { b.className='result-banner toukou'; document.getElementById('result-emoji').textContent='â'; document.getElementById('result-verdict').textContent='ä­¦å ±ãª¸ã - å­¦æ ¡ããã¾ã'; document.getElementById('result-sub').textContent='é½éåºçå°åã«è­¦å ±ã»æ³¨æå ±ã¯ããã¾ãããéå¸¸ç»æ ¡ã§ãã'; }
+      const list = document.getElementById('warnings-list');
+      list.innerHTML = activeWarnings.size === 0 ? '<div class="no-warning">ç¾å¨ãè­¦å°±ã»ææå ±ã¯ããã¾ãã</div>' :
+        [...activeWarnings.entries()].sort(([,a],[,b])=>({red:0,orange:,yellow:2}[a.level]||9)-({red:0,orange:1,yellow:3}[b.level]||9))
+          .map(([,i])=>`<div class="warning-item ${i.important?'highlight':''}"><span class="warning-dot ${i.dot}"></span><span>${i.name}${i.important?' â¡':''}</span></div>`).join('');
+      document.getElementById('updated-at').textContent = `åå¾æå»ï¼${new Date().toLocaleTimeString('ja-JP')}`;
+      document.getElementById('result').style.display = 'block';
+      document.getElementById('ad-bottom').style.display = 'flex';
+    } catch(e) { alert('åå¾å¯æå¤±æãååãããã'); }
+    finally { document.getElementById('check-btn').disabled = false; document.getElementById('loading').style.display = 'none'; }
+  }
+</script>
+</body>
+</html>
